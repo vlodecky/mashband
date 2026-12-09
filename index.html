@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match &amp; Mix</title>
+<meta name="claude:search" content="Match &amp; Mix to ankieta muzyczna dla Pary Młodej w formie randki z DJ-em. Para odpowiada na kilka pytań, przesuwa karty z utworami i dostaje profil muzyczny wesela do wysłania DJ-owi. Ciemna, wieczorowa strona z kartami w stylu okładek płyt. Inne nazwy: kwestionariusz muzyczny, quiz weselny, dopasowanie DJ-a.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: wieczorowe przyjęcie. Ciemne tło sali, porcelanowe karty jak okładki singli, szampański akcent. Jedna kolumna na telefon. */
+:root{color-scheme:dark;--night:#16131f;--night2:#231e31;--line:#3a3350;--porcelain:#f4efe6;--ink:#1c1826;--mute:#a9a2bb;--champagne:#d8b978;--yes:#7fd1b3;--no:#e58aa0;
+--display:"Bodoni Moda","Didot","Bodoni MT",Georgia,serif;--body:"Figtree","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--porcelain);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--champagne);outline-offset:3px}
+.app{max-width:520px;margin:0 auto;padding:18px 18px 40px;display:flex;flex-direction:column;gap:18px;min-height:100%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px}
+.brand{font:italic 500 26px/1 var(--display);letter-spacing:.01em}
+.brand b{font-weight:500;color:var(--champagne);padding:0 .08em}
+.tabs{display:flex;gap:4px}
+.tabs button{white-space:nowrap;background:none;border:0;padding:8px 10px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--ink);background:var(--champagne)}
+.prog{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.prog i{flex:1;height:2px;background:var(--line);position:relative;display:block}
+.prog i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:var(--champagne);transition:width .3s}
+</style>
+<header class="top">
+  <div class="brand">Match <b>&amp;</b> Mix</div>
+  <nav class="tabs" role="tablist" aria-label="Sekcje">
+    <button role="tab" id="tab-ankieta" aria-selected="true" data-tab="ankieta">Ankieta</button>
+    <button role="tab" id="tab-dj" aria-selected="false" data-tab="dj">Jak pracuje DJ</button>
+    <button role="tab" id="tab-slownik" aria-selected="false" data-tab="slownik">Słowniczek</button>
+  </nav>
+</header>
+
+<main id="panel-ankieta">
+<div class="prog" id="prog" hidden><span id="progLabel">Krok 1 z 7</span><i id="progBar"></i></div>
+
+<style>
+.step{display:flex;flex-direction:column;gap:18px;padding-top:14px}
+.hero h1{font-size:clamp(38px,11vw,54px);font-style:italic}
+.hero h1 span{display:block;font-style:normal;color:var(--champagne)}
+.lead{font-size:17px;color:#ddd6e6;max-width:34em}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--champagne);font-weight:600}
+.step h2{font-size:30px}
+.hint{color:var(--mute);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;border:1px solid var(--champagne);background:var(--champagne);color:var(--ink);font-weight:700;cursor:pointer;text-decoration:none}
+.btn.ghost{background:none;color:var(--porcelain);border-color:var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row .grow{flex:1}
+.profile{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;background:var(--night2);border:1px solid var(--line);border-radius:18px;padding:16px}
+.mono{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:italic 500 26px var(--display);color:var(--ink);background:radial-gradient(circle at 50% 50%,var(--champagne) 0 34%,#0d0b13 35% 38%,#26202f 39% 100%)}
+.profile h3{font-size:21px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tags span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--mute)}
+.how{display:grid;gap:8px;padding:0;margin:0;list-style:none;counter-reset:h}
+.how li{counter-increment:h;display:grid;grid-template-columns:30px 1fr;gap:8px;font-size:15px}
+.how li::before{content:counter(h);font:italic 500 20px/1.2 var(--display);color:var(--champagne)}
+</style>
+<section class="step hero" data-step="0">
+  <p class="kicker">Ankieta muzyczna dla Pary Młodej</p>
+  <h1>Wy wybieracie. <span>DJ daje się poznać.</span></h1>
+  <p class="lead">To krótka randka w ciemno z DJ-em Waszego wesela. Odpowiadacie na kilka pytań i przesuwacie karty z utworami. Na końcu dostajecie swój profil muzyczny i sami decydujecie, czy wysłać go DJ-owi.</p>
+  <div class="profile">
+    <div class="mono" aria-hidden="true">W</div>
+    <div><h3>DJ Wlo.deck</h3><p class="hint">Partymania · Warszawa</p>
+      <div class="tags"><span>Open Format</span><span>wesela</span><span>gale i eventy firmowe</span></div></div>
+  </div>
+  <ol class="how">
+    <li>Sześć szybkich pytań o charakter wieczoru.</li>
+    <li>30 kart z nowościami z lat 2020–2026, głównie 2024–2026. Każdy utwór możecie odsłuchać przez 10 sekund.</li>
+    <li>Plan wieczoru: aperitif, kolacja, parkiet, after.</li>
+    <li>Profil muzyczny gotowy do wysłania. Całość zajmuje około 7 minut.</li>
+  </ol>
+  <div class="row"><button class="btn" data-go="1">Zaczynamy</button><span class="hint" id="resumeNote" hidden>Wracacie do zapisanej ankiety.</span></div>
+</section>
+
+<style>
+.field{display:grid;gap:6px}
+.field label{font-size:13px;color:var(--mute);font-weight:600}
+.field input,.field textarea{background:var(--night2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;min-height:48px}
+.q{display:grid;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+.q h3{font:600 17px/1.3 var(--body)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--porcelain);color:var(--ink);border-color:var(--porcelain);font-weight:700}
+.foot{display:flex;justify-content:space-between;gap:10px;padding-top:6px}
+</style>
+<section class="step" data-step="1" hidden>
+  <p class="kicker">Profil Pary</p>
+  <h2>Kto wybiera?</h2>
+  <p class="hint">Oba pola są opcjonalne. Dane zostają w Waszym telefonie, dopóki sami nie wyślecie profilu.</p>
+  <div class="field"><label for="fNames">Wasze imiona</label><input id="fNames" autocomplete="off" placeholder="np. Anna i Piotr"></div>
+  <div class="field"><label for="fDate">Data wesela</label><input id="fDate" type="date"></div>
+  <div class="foot"><button class="btn ghost" data-go="0">Wstecz</button><button class="btn" data-go="2">Dalej</button></div>
+</section>
+
+<section class="step" data-step="2" hidden>
+  <p class="kicker">Runda 1</p>
+  <h2>Pierwsze wrażenie</h2>
+  <p class="hint">Sześć krótkich pytań. Wybierajcie odruchowo, wszystko można potem poprawić.</p>
+  <div id="qWrap"></div>
+  <div class="foot"><button class="btn ghost" data-go="1">Wstecz</button><button class="btn" data-go="3">Dalej</button></div>
+</section>
+
+<style>
+.note{background:var(--night2);border-left:2px solid var(--champagne);padding:12px 14px;border-radius:0 12px 12px 0;font-size:14px;color:#ddd6e6}
+.note b{color:var(--champagne);font-weight:600}
+.deck{position:relative;height:360px;touch-action:pan-y}
+.sleeve{position:absolute;inset:0;background:var(--porcelain);color:var(--ink);border-radius:22px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45);user-select:none;transition:transform .22s ease,opacity .22s ease}
+.sleeve.back{transform:scale(.95) translateY(12px);opacity:.55}
+.sleeve.drag{transition:none}
+.disc{position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,var(--champagne) 0 17%,#0d0b13 17.5% 19%,transparent 19.5%),repeating-radial-gradient(circle,#15121c 0 2px,#262033 2px 4px)}
+.sleeve.playing .disc{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sleeve .part{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#7a6330}
+.sleeve h3{font-size:clamp(28px,8vw,36px);font-style:italic;max-width:11em}
+.sleeve .artist{font-weight:600;font-size:17px}
+.sleeve .genre{font-size:13px;color:#5d566b}
+.play{align-self:flex-start;margin-top:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--porcelain);font-weight:700;cursor:pointer}
+.listen{font-size:12px;color:#5d566b}
+.listen a{color:var(--ink)}
+.stamp{position:absolute;left:22px;top:22px;font:700 13px var(--body);letter-spacing:.14em;border:2px solid;border-radius:8px;padding:4px 8px;opacity:0;transform:rotate(-6deg);background:var(--porcelain)}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.act{min-height:58px;border-radius:16px;border:1px solid var(--line);background:var(--night2);cursor:pointer;font-size:12px;font-weight:600;line-height:1.2;padding:6px 4px;display:grid;gap:2px;justify-items:center}
+.act span{font-size:18px;line-height:1}
+.act.no span{color:var(--no)} .act.yes span{color:var(--yes)} .act.star span{color:var(--champagne)}
+.count{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.link{background:none;border:0;padding:6px 0;color:var(--porcelain);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
+.done{position:absolute;inset:0;border:1px dashed var(--line);border-radius:22px;display:grid;place-content:center;text-align:center;gap:8px;padding:24px}
+</style>
+<section class="step" data-step="3" hidden>
+  <p class="kicker">Runda 2</p>
+  <h2>Przesuńcie kartę</h2>
+  <p class="note"><b>O DJ-u: Open Format.</b> DJ nie trzyma się jednego gatunku ani jednej dekady. Łączy znane przeboje z różnych lat, a kolejność dobiera do tego, co dzieje się na parkiecie. Karty to nowości z ostatnich lat, bez country i rapu. Wasze reakcje pokażą DJ-owi kierunek.</p>
+  <div class="count"><span id="deckCount">1 z 30</span><button class="link" id="undo">Cofnij</button></div>
+  <div class="deck" id="deck"></div>
+  <p class="hint" id="audioNote" hidden>Odsłuch nie działa w tym podglądzie strony. Skorzystajcie z linków „Apple Music” lub „Spotify” na karcie.</p>
+  <div class="acts">
+    <button class="act no" data-react="no"><span aria-hidden="true">✕</span>Tego nie gramy</button>
+    <button class="act" data-react="skip"><span aria-hidden="true">?</span>Nie znam</button>
+    <button class="act yes" data-react="yes"><span aria-hidden="true">♥</span>Gramy chętnie</button>
+    <button class="act star" data-react="star"><span aria-hidden="true">★</span>Gramy na pewno</button>
+  </div>
+  <p class="hint">Możecie też przesuwać kartę: w lewo „nie”, w prawo „chętnie”, w górę „na pewno”. Fragmenty to 10 sekund z oficjalnych zapowiedzi Apple Music.</p>
+  <div class="foot"><button class="btn ghost" data-go="2">Wstecz</button><button class="btn" data-go="4" id="deckNext">Zakończ rundę</button></div>
+</section>
+
+<section class="step" data-step="4" hidden>
+  <p class="kicker">Runda 3</p>
+  <h2>Trzy koncerty</h2>
+  <p class="hint">Na czyj koncert poszlibyście razem? Trzy nazwy mówią DJ-owi więcej niż długa lista tytułów.</p>
+  <div class="field"><label for="fA1">Wykonawca 1</label><input id="fA1" autocomplete="off"></div>
+  <div class="field"><label for="fA2">Wykonawca 2</label><input id="fA2" autocomplete="off"></div>
+  <div class="field"><label for="fA3">Wykonawca 3</label><input id="fA3" autocomplete="off"></div>
+  <div class="field"><label for="fLink">Link do Waszej playlisty (opcjonalnie)</label><input id="fLink" inputmode="url" autocomplete="off" placeholder="https://open.spotify.com/playlist/…"></div>
+  <p class="note"><b>O DJ-u: ramy i kolejność.</b> Wy wyznaczacie ramy: co gramy na pewno, co chętnie, a czego wcale. O kolejności i momencie decyduje DJ, bo widzi parkiet.</p>
+  <div class="foot"><button class="btn ghost" data-go="3">Wstecz</button><button class="btn" data-go="5">Dalej</button></div>
+</section>
+
+<section class="step" data-step="5" hidden>
+  <p class="kicker">Runda 4</p>
+  <h2>Plan wieczoru</h2>
+  <p class="hint">Wesele ma cztery części muzyczne. Wybierzcie klimat każdej z nich.</p>
+  <div id="planWrap"></div>
+  <div class="foot"><button class="btn ghost" data-go="4">Wstecz</button><button class="btn" data-go="6">Dalej</button></div>
+</section>
+
+<section class="step" data-step="6" hidden>
+  <p class="kicker">Runda 5</p>
+  <h2>Czego unikamy</h2>
+  <p class="hint">Zaznaczcie wszystko, czego nie chcecie słyszeć, także na prośbę gości.</p>
+  <div class="chips" id="avoidWrap"></div>
+  <div class="field"><label for="fAvoid">Inne utwory lub wykonawcy do pominięcia</label><textarea id="fAvoid" rows="2"></textarea></div>
+  <div class="foot"><button class="btn ghost" data-go="5">Wstecz</button><button class="btn" data-go="7">Pokaż nasz profil</button></div>
+</section>
+
+<style>
+.card{background:var(--porcelain);color:var(--ink);border-radius:22px;padding:22px;display:grid;gap:14px}
+.card h2{font-size:32px;font-style:italic}
+.card .who{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#7a6330}
+.card p{font-size:16px}
+.lists{display:grid;gap:12px}
+.lists h3{font:700 13px var(--body);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.lists ul{margin:0;padding-left:18px;font-size:15px}
+.lists .empty{color:#5d566b;font-size:14px}
+.flag{border-top:1px solid #d9d2c4;padding-top:10px;font-size:14px}
+.out{background:var(--night2);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;font-size:13px;line-height:1.45}
+.mail{font-size:14px;color:var(--mute)}
+.mail b{color:var(--porcelain);font-weight:600}
+</style>
+<section class="step" data-step="7" hidden>
+  <p class="kicker">Wynik</p>
+  <div class="card" id="resCard"></div>
+  <h2>Umówmy się na rozmowę</h2>
+  <p class="hint">Wyślijcie profil DJ-owi. Na tej podstawie przygotuje rozmowę o muzyce na Wasze wesele. Do niczego Was to nie zobowiązuje.</p>
+  <div class="row">
+    <button class="btn" id="copyBtn">Kopiuj profil</button>
+    <a class="btn ghost" id="mailBtn" href="mailto:wlodek@partymania.pl">E-mail</a>
+    <a class="btn ghost" id="waBtn" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+  <p class="mail">Adres DJ-a: <b>wlodek@partymania.pl</b>. Jeśli przycisk „E-mail” nie otworzy poczty, skopiujcie profil i wklejcie go do wiadomości. <span id="copyMsg" role="status"></span></p>
+  <div class="field"><label for="outText">Wersja tekstowa profilu</label><textarea class="out" id="outText" rows="9" readonly></textarea></div>
+  <div class="foot"><button class="btn ghost" data-go="6">Wróć i popraw</button><button class="link" id="resetBtn">Zacznij od nowa</button></div>
+</section>
+</main>
+
+<style>
+.panel{display:flex;flex-direction:column;gap:16px;padding-top:14px}
+.panel h2{font-size:30px}
+.dj{display:grid;gap:10px}
+.dj article{background:var(--night2);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:6px}
+.dj h3{font-size:21px;font-style:italic;color:var(--champagne)}
+.dj p{font-size:15px;color:#ddd6e6}
+.eve{width:100%;border-collapse:collapse;font-size:14px}
+.eve th,.eve td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+.eve th{font-weight:600;color:var(--champagne)}
+.eve td:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.soon{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border:1px dashed var(--line);border-radius:999px;padding:2px 10px;justify-self:start}
+</style>
+<section class="panel" id="panel-dj" hidden>
+  <p class="kicker">Profil DJ-a</p>
+  <h2>Jak pracuje DJ</h2>
+  <div class="dj">
+    <article><h3>Open Format</h3><p>DJ nie jest przypisany do jednego gatunku ani jednej dekady. Dobiera znane utwory z szerokiego repertuaru i układa je w krótkie bloki, zależnie od tego, kto jest na parkiecie.</p></article>
+    <article><h3>Wy wyznaczacie ramy</h3><p>Trzy listy: „Gramy na pewno”, „Gramy chętnie” i „Tego nie gramy”. Pierwsza jest krótka, bo każdy jej utwór zabrzmi na pewno.</p></article>
+    <article><h3>DJ decyduje o kolejności</h3><p>To, co zagra za chwilę, wynika z reakcji gości. Dlatego nie prosimy o gotową playlistę na cały wieczór.</p></article>
+    <article><h3>Prośby gości</h3><p>Sami decydujecie, czy DJ je przyjmuje. Lista „Tego nie gramy” ma zawsze pierwszeństwo przed prośbą gościa.</p></article>
+  </div>
+  <h2>Wieczór w czterech częściach</h2>
+  <table class="eve">
+    <tr><th>Aperitif</th><td>Powitanie gości i pierwszy toast. Muzyka w tle.</td><td>80–110 BPM</td></tr>
+    <tr><th>Kolacja</th><td>Rozmowy przy stole. Ciszej niż podczas aperitifu.</td><td>90–110 BPM</td></tr>
+    <tr><th>Parkiet</th><td>Część taneczna, od spokojnego otwarcia do szczytu.</td><td>110–135 BPM</td></tr>
+    <tr><th>After 2.00</th><td>Dla tych, którzy zostają do końca.</td><td>120–130 BPM</td></tr>
+  </table>
+  <p class="hint">BPM to liczba uderzeń na minutę, czyli tempo utworu.</p>
+</section>
+
+<section class="panel" id="panel-slownik" hidden>
+  <p class="kicker">Pytania i odpowiedzi</p>
+  <h2>Słowniczek</h2>
+  <p class="hint">Ta część jest w przygotowaniu. Poniżej hasła, które się tu pojawią.</p>
+  <div class="dj">
+    <article><h3>Open Format</h3><span class="soon">Treść w przygotowaniu</span></article>
+    <article><h3>Jaka scena jest potrzebna?</h3><span class="soon">Treść w przygotowaniu</span></article>
+    <article><h3>Ile gra saksofonista?</h3><span class="soon">Treść w przygotowaniu</span></article>
+  </div>
+</section>
+
+</div>
+<script>
+(function(){
+"use strict";
+var KEY="matchmix-v1";
+var PRE="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview";
+var DEC={"60-70":"Lata 60. i 70.","80":"Lata 80.","90":"Lata 90.","2000":"Lata 2000.","2010":"Lata 2010.","dzis":"Ostatnie lata"};
+/* Karty: tytuł, wykonawca, rok, gatunek, część wieczoru, polski?, znacznik, ścieżka zapowiedzi */
+var CARDS=[
+{t:"Patient Zero",a:"Taylor Swift",y:2026,g:"pop",part:"Parkiet",p:"211/v4/e9/bc/c8/e9bcc8f7-2b7e-ffb8-d846-25f046dc091d/mzaf_143287422313915067.plus.aac.p.m4a"},
+{t:"Primabalerina",a:"Margaret",y:2026,g:"polski pop",part:"Parkiet",pl:1,p:"211/v4/07/3a/14/073a1456-9f83-2871-56f0-62a4ff8d8c3d/mzaf_3916916477002903350.plus.aac.p.m4a"},
+{t:"Man I Need",a:"Olivia Dean",y:2025,g:"soul pop",part:"Aperitif",p:"221/v4/42/bb/5b/42bb5b21-2550-6205-bf3c-334b0e7d6199/mzaf_17462928687872215879.plus.aac.p.m4a"},
+{t:"Espresso",a:"Sabrina Carpenter",y:2024,g:"pop",part:"Parkiet",p:"211/v4/48/14/5f/48145fa9-a5b6-32a0-45e8-05af48e52b9c/mzaf_6315924685303002328.plus.aac.p.m4a"},
+{t:"I Just Might",a:"Bruno Mars",y:2026,g:"pop",part:"Parkiet",p:"211/v4/86/ef/58/86ef584b-cb46-43df-12e3-fce4b436688c/mzaf_10081886156675578892.plus.aac.p.m4a"},
+{t:"Wyglądasz idealnie",a:"Skolim",y:2022,g:"disco polo",part:"Parkiet",pl:1,tag:"polo",p:"211/v4/53/76/85/53768598-be79-01e1-0dba-47e424279054/mzaf_14026951584333115051.plus.aac.p.m4a"},
+{t:"Movin' To The Sun",a:"HUGEL, Imael Angel, Ultra Naté",y:2026,g:"house",part:"After 2.00",p:"221/v4/a9/d2/09/a9d209b4-55a5-67e8-2e15-949cb00e716d/mzaf_11935934741751979581.plus.aac.p.m4a"},
+{t:"The Fate of Ophelia",a:"Taylor Swift",y:2025,g:"pop",part:"Parkiet",p:"211/v4/58/ca/29/58ca29ec-4854-b775-438c-a0020ac521ac/mzaf_9238080333727224352.plus.aac.p.m4a"},
+{t:"MANGO",a:"Sylwia Grzeszczak",y:2026,g:"polski pop",part:"Parkiet",pl:1,p:"211/v4/2e/97/e6/2e97e6d4-d951-c081-43b2-1e8cff0c6af2/mzaf_2969880078476919996.plus.aac.p.m4a"},
+{t:"Die With A Smile",a:"Lady Gaga, Bruno Mars",y:2024,g:"ballada",part:"Kolacja",p:"211/v4/07/6a/99/076a99ed-b946-431b-6f1f-54fa187ca5bd/mzaf_8102882277995122875.plus.aac.p.m4a"},
+{t:"American Girls",a:"Harry Styles",y:2026,g:"pop",part:"Parkiet",p:"211/v4/25/41/ca/2541ca67-332b-8491-2110-a8d1f6645640/mzaf_3738225504365022653.plus.aac.p.m4a"},
+{t:"APT.",a:"ROSÉ, Bruno Mars",y:2024,g:"pop",part:"Parkiet",p:"221/v4/70/41/42/70414259-14f5-245e-bd79-93c80401d556/mzaf_8687698460653166345.plus.aac.p.m4a"},
+{t:"Nareszcie",a:"Męskie Granie Orkiestra",y:2026,g:"polski pop",part:"Parkiet",pl:1,p:"221/v4/e8/75/c5/e875c516-ff0f-e045-3adf-e1de4c3d4799/mzaf_12935909863947553453.plus.aac.p.m4a"},
+{t:"Abracadabra",a:"Lady Gaga",y:2025,g:"dance pop",part:"Parkiet",p:"221/v4/bb/eb/07/bbeb0734-5ea4-03e8-f44b-035e7a3b3451/mzaf_10575868946430449949.plus.aac.p.m4a"},
+{t:"Paraiso",a:"Lost Frequencies, Mari Froes",y:2026,g:"dance",part:"Aperitif",p:"211/v4/bf/f6/d7/bff6d765-97b0-857e-1883-a13d8cb76010/mzaf_6521322277465428817.plus.aac.p.m4a"},
+{t:"Dai Dai",a:"Shakira, Burna Boy",y:2026,g:"latino i afro pop",part:"Parkiet",p:"221/v4/56/7a/bc/567abc01-853d-946a-a47d-e75cb69b5b13/mzaf_345300859410957179.plus.aac.p.m4a"},
+{t:"Pięknie płyniesz",a:"Dawid Podsiadło",y:2024,g:"polski pop",part:"Parkiet",pl:1,p:"221/v4/3c/66/00/3c6600fa-df9c-420d-7e10-f64e37191784/mzaf_3183684500854357399.plus.aac.p.m4a"},
+{t:"So Easy (To Fall In Love)",a:"Olivia Dean",y:2025,g:"soul pop",part:"Kolacja",p:"221/v4/b3/0a/c0/b30ac06f-1b78-f579-8e72-e2fc9eb3a2c8/mzaf_7319723033619206839.plus.aac.p.m4a"},
+{t:"Golden",a:"HUNTR/X",y:2025,g:"k-pop",part:"Parkiet",p:"221/v4/2d/6d/35/2d6d35ee-c766-a96f-8b20-5ac7b714a7b1/mzaf_9531979540111614014.plus.aac.p.m4a"},
+{t:"Happiness Is So Sad",a:"Swedish House Mafia, Lykke Li",y:2026,g:"dance",part:"After 2.00",p:"221/v4/20/b4/73/20b4735b-8821-db34-9d98-042b09d3836b/mzaf_5234972172603467106.plus.aac.p.m4a"},
+{t:"Cicho sza",a:"sanah",y:2026,g:"polski pop",part:"Parkiet",pl:1,p:"211/v4/aa/d8/e7/aad8e71a-8b22-b7c3-c5fa-59502a6496e8/mzaf_10361748955669504608.plus.aac.p.m4a"},
+{t:"Good Luck, Babe!",a:"Chappell Roan",y:2024,g:"pop",part:"Parkiet",p:"221/v4/c3/6d/4f/c36d4f23-b87f-046d-7a0e-e3e05d180b2a/mzaf_17235999651335214399.plus.aac.p.m4a"},
+{t:"FEVER DREAM",a:"Alex Warren",y:2026,g:"pop",part:"Parkiet",p:"221/v4/d5/6a/13/d56a1388-9b6a-94a4-4c34-3bb70ec0ab72/mzaf_1396857457479337489.plus.aac.p.m4a"},
+{t:"WHERE IS MY HUSBAND!",a:"RAYE",y:2025,g:"pop",part:"Parkiet",p:"221/v4/6a/67/70/6a6770b5-4927-7854-5915-56b8c27b5520/mzaf_6725601798761594834.plus.aac.p.m4a"},
+{t:"Wolne duchy",a:"Męskie Granie Orkiestra",y:2024,g:"polski pop",part:"Parkiet",pl:1,p:"211/v4/e6/15/4a/e6154ac3-973d-d792-5d35-5ba333f4265e/mzaf_1119420523322256635.plus.aac.p.m4a"},
+{t:"BIRDS OF A FEATHER",a:"Billie Eilish",y:2024,g:"pop alternatywny",part:"Aperitif",p:"211/v4/34/31/d3/3431d34e-847f-5d66-df83-0bce688d997e/mzaf_18106743962423782018.plus.aac.p.m4a"},
+{t:"Blessings",a:"Calvin Harris, Clementine Douglas",y:2025,g:"house",part:"After 2.00",p:"211/v4/87/4d/1e/874d1eff-9edf-574e-3ae2-48d899ea3cf1/mzaf_16909187682558851985.plus.aac.p.m4a"},
+{t:"tylko kochaj mnie",a:"Zalia",y:2026,g:"polski pop",part:"Parkiet",pl:1,p:"221/v4/9e/8e/2e/9e8e2e57-2627-1b5a-dce8-734500437b4a/mzaf_3406289798330237827.plus.aac.p.m4a"},
+{t:"Ordinary",a:"Alex Warren",y:2025,g:"ballada",part:"Kolacja",p:"211/v4/f4/2f/82/f42f82e5-e164-dd14-4f9a-2767d0215bae/mzaf_2512873933120069750.plus.aac.p.m4a"},
+{t:"Flowers",a:"Miley Cyrus",y:2023,g:"pop",part:"Parkiet",p:"221/v4/68/9e/f7/689ef7fe-14fe-a846-c87f-7d3b2d6344b1/mzaf_4167137058064023087.plus.aac.p.m4a"}
+];
+var Q=[
+{id:"dek",multi:3,t:"Które dekady są Wam najbliższe?",h:"Maksymalnie trzy.",o:Object.keys(DEC).map(function(k){return [k,DEC[k]];})},
+{id:"pl",t:"Ile polskiej muzyki?",o:[["zagr","Głównie zagraniczna"],["pol","Pół na pół"],["pl","Głównie polska"]]},
+{id:"char",t:"Jaki ma być charakter wieczoru?",o:[["eleg","Elegancko i tanecznie"],["moc","Mocna impreza do rana"],["klub","Klubowo"]]},
+{id:"polo",t:"Disco polo?",o:[["tak","Tak"],["pros","Tylko na prośbę gości"],["nie","Nie"]]},
+{id:"grup",t:"Zabawy grupowe, na przykład taniec belgijski?",o:[["tak","Tak"],["nie","Nie"]]},
+{id:"pros",t:"Prośby gości o utwory?",o:[["all","Gramy wszystkie"],["ramy","Tylko pasujące do naszych ram"],["nie","Nie przyjmujemy"]]}
+];
+var PLAN=[
+{id:"ap",t:"Aperitif",o:["Covery znanych przebojów","Soul i bossa","Swing","Zdajemy się na DJ-a"]},
+{id:"kol",t:"Kolacja",o:["Swing i klasyka","Spokojne covery","Polskie klasyki","Zdajemy się na DJ-a"]},
+{id:"par",t:"Parkiet",o:["Disco i funk","Lata 80. i 90.","Hity ostatnich lat","Wszystkiego po trochu"]},
+{id:"aft",t:"After 2.00",o:["House i klubowe klasyki","Hity do śpiewania","Dance lat 90.","Nie planujemy afteru"]}
+];
+var AVOID=["Disco polo","Zabawy grupowe","Biesiada i przyśpiewki","Wulgarne teksty","Piosenki o rozstaniu","Techno i mocna elektronika","Ciężki rock"];
+function fresh(){return {step:0,names:"",date:"",q:{dek:[],pl:"",char:"",polo:"",grup:"",pros:""},cards:{},idx:0,art:["","",""],link:"",plan:{ap:"",kol:"",par:"",aft:""},avoid:[],avoidOwn:"",pref:0};}
+var st=fresh();
+function $(s){return document.querySelector(s);}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==="object")return o;}}catch(e){}return null;}
+function merge(o){var f=fresh();if(!o)return f;for(var k in f){if(o[k]!=null)f[k]=o[k];}for(var q in fresh().q){if(f.q[q]==null)f.q[q]=fresh().q[q];}if(!Array.isArray(f.q.dek))f.q.dek=[];if(!Array.isArray(f.art))f.art=["","",""];if(!Array.isArray(f.avoid))f.avoid=[];f.idx=Math.max(0,Math.min(CARDS.length,f.idx|0));return f;}
+
+/* Zakładki */
+var tabs=document.querySelectorAll(".tabs button");
+function setTab(name){tabs.forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===name?"true":"false");});
+ ["ankieta","dj","slownik"].forEach(function(n){$("#panel-"+n).hidden=n!==name;});if(name!=="ankieta")stopClip();}
+tabs.forEach(function(b){b.addEventListener("click",function(){setTab(b.dataset.tab);});});
+
+/* Kroki */
+function go(n){stopClip();st.step=n;
+ document.querySelectorAll(".step").forEach(function(s){s.hidden=+s.dataset.step!==n;});
+ $("#prog").hidden=n===0;if(n>0){$("#progLabel").textContent=n===7?"Wynik":"Krok "+n+" z 6";$("#progBar").style.setProperty("--w",Math.round(n/7*100)+"%");}
+ if(n===3)renderDeck();
+ if(n===6&&!st.pref){st.pref=1;if(st.q.polo==="nie"&&st.avoid.indexOf("Disco polo")<0)st.avoid.push("Disco polo");if(st.q.grup==="nie"&&st.avoid.indexOf("Zabawy grupowe")<0)st.avoid.push("Zabawy grupowe");renderAvoid();}
+ if(n===7)renderResult();
+ save();window.scrollTo(0,0);}
+document.querySelectorAll("[data-go]").forEach(function(b){b.addEventListener("click",function(){go(+b.dataset.go);});});
+
+/* Pola tekstowe */
+function bind(id,get,set){var i=$(id);i.value=get();i.addEventListener("input",function(){set(i.value);save();});}
+function bindAll(){bind("#fNames",function(){return st.names;},function(v){st.names=v;});bind("#fDate",function(){return st.date;},function(v){st.date=v;});
+ [0,1,2].forEach(function(k){bind("#fA"+(k+1),function(){return st.art[k];},function(v){st.art[k]=v;});});
+ bind("#fLink",function(){return st.link;},function(v){st.link=v;});bind("#fAvoid",function(){return st.avoidOwn;},function(v){st.avoidOwn=v;});}
+
+/* Pytania z kafelkami */
+function chip(label,on,fn){var b=el("button","chip",label);b.type="button";b.setAttribute("aria-pressed",on?"true":"false");b.addEventListener("click",fn);return b;}
+function renderQ(){var w=$("#qWrap");w.textContent="";Q.forEach(function(q){var box=el("div","q");box.append(el("h3",null,q.t));if(q.h)box.append(el("p","hint",q.h));var c=el("div","chips");
+ q.o.forEach(function(o){var on=q.multi?st.q[q.id].indexOf(o[0])>=0:st.q[q.id]===o[0];c.append(chip(o[1],on,function(){
+  if(q.multi){var a=st.q[q.id],i=a.indexOf(o[0]);if(i>=0)a.splice(i,1);else if(a.length<q.multi)a.push(o[0]);}else{st.q[q.id]=st.q[q.id]===o[0]?"":o[0];}
+  save();renderQ();}));});box.append(c);w.append(box);});}
+function renderPlan(){var w=$("#planWrap");w.textContent="";PLAN.forEach(function(p){var box=el("div","q");box.append(el("h3",null,p.t));var c=el("div","chips");
+ p.o.forEach(function(o){c.append(chip(o,st.plan[p.id]===o,function(){st.plan[p.id]=st.plan[p.id]===o?"":o;save();renderPlan();}));});box.append(c);w.append(box);});}
+function renderAvoid(){var w=$("#avoidWrap");w.textContent="";AVOID.forEach(function(o){w.append(chip(o,st.avoid.indexOf(o)>=0,function(){var i=st.avoid.indexOf(o);if(i>=0)st.avoid.splice(i,1);else st.avoid.push(o);save();renderAvoid();}));});}
+
+/* Odsłuch: 10 sekund ze środka oficjalnej zapowiedzi */
+var au=null,stopT=null,playingEl=null;
+function stopClip(){if(stopT){clearTimeout(stopT);stopT=null;}if(au){try{au.pause();}catch(e){}au.src="";au=null;}if(playingEl){playingEl.classList.remove("playing");var b=playingEl.querySelector(".play");if(b)b.textContent="▶ Posłuchaj 10 s";playingEl=null;}}
+function audioFail(){stopClip();$("#audioNote").hidden=false;}
+function playClip(card,node){if(playingEl===node){stopClip();return;}stopClip();var a=new Audio();au=a;playingEl=node;a.preload="auto";
+ a.addEventListener("loadedmetadata",function(){var d=isFinite(a.duration)?a.duration:30;try{a.currentTime=Math.max(0,Math.min(10,d-10));}catch(e){}});
+ a.addEventListener("playing",function(){if(au!==a)return;node.classList.add("playing");node.querySelector(".play").textContent="■ Zatrzymaj";if(!stopT)stopT=setTimeout(stopClip,10000);});
+ a.addEventListener("error",function(){if(au===a)audioFail();});
+ a.src=PRE+card.p;var pr;try{pr=a.play();}catch(e){audioFail();return;}if(pr&&pr.catch)pr.catch(function(){if(au===a)audioFail();});}
+
+/* Talia kart */
+function listenLinks(c){var q=encodeURIComponent(c.a+" "+c.t);var p=el("p","listen");p.append("Cały utwór: ");var a1=el("a",null,"Apple Music");a1.href="https://music.apple.com/pl/search?term="+q;a1.target="_blank";a1.rel="noopener";var a2=el("a",null,"Spotify");a2.href="https://open.spotify.com/search/"+q;a2.target="_blank";a2.rel="noopener";p.append(a1," · ",a2);return p;}
+function cardEl(c,back){var s=el("div","sleeve"+(back?" back":""));s.append(el("div","disc"));var stamp=el("div","stamp");s.append(stamp);
+ s.append(el("p","part",c.part+" · "+c.y));s.append(el("h3",null,c.t));s.append(el("p","artist",c.a));s.append(el("p","genre",c.g));
+ if(!back){var b=el("button","play","▶ Posłuchaj 10 s");b.type="button";b.addEventListener("click",function(){playClip(c,s);});s.append(b);s.append(listenLinks(c));}
+ return s;}
+function renderDeck(){var w=$("#deck");w.textContent="";var i=st.idx,n=CARDS.length;
+ $("#deckCount").textContent=i<n?(i+1)+" z "+n:"Wszystkie karty za Wami";$("#undo").disabled=i===0;$("#deckNext").textContent=i<n?"Zakończ rundę":"Dalej";
+ if(i>=n){var d=el("div","done");d.append(el("h3",null,"To już wszystkie karty"));d.append(el("p","hint","Przejdźcie dalej albo cofnijcie ostatnią decyzję."));w.append(d);return;}
+ if(i+1<n)w.append(cardEl(CARDS[i+1],true));var top=cardEl(CARDS[i],false);w.append(top);drag(top);}
+var STAMP={yes:["CHĘTNIE","#1f6f5c"],no:["NIE GRAMY","#8c3048"],star:["NA PEWNO","#7a6330"]};
+function showStamp(node,type){var s=node.querySelector(".stamp");if(!type){s.style.opacity=0;return;}s.textContent=STAMP[type][0];s.style.color=STAMP[type][1];s.style.opacity=1;}
+function react(type){var n=CARDS.length;if(st.idx>=n)return;stopClip();var top=$("#deck .sleeve:not(.back)");st.cards[st.idx]=type;st.idx++;save();
+ if(top){var tr={yes:"translate(120%,0) rotate(14deg)",no:"translate(-120%,0) rotate(-14deg)",star:"translate(0,-120%)",skip:"translate(0,40%) scale(.9)"}[type];if(type!=="skip")showStamp(top,type);top.style.transform=tr;top.style.opacity=0;setTimeout(renderDeck,200);}else renderDeck();}
+function drag(node){var sx=0,sy=0,on=false,dx=0,dy=0;
+ node.addEventListener("pointerdown",function(e){if(e.target.closest("button,a"))return;on=true;sx=e.clientX;sy=e.clientY;dx=dy=0;node.classList.add("drag");try{node.setPointerCapture(e.pointerId);}catch(x){}});
+ node.addEventListener("pointermove",function(e){if(!on)return;dx=e.clientX-sx;dy=e.clientY-sy;node.style.transform="translate("+dx+"px,"+Math.min(dy,0)+"px) rotate("+dx/18+"deg)";showStamp(node,dy<-80&&Math.abs(dx)<80?"star":dx>70?"yes":dx<-70?"no":null);});
+ function end(){if(!on)return;on=false;node.classList.remove("drag");if(dy<-90&&Math.abs(dx)<90)react("star");else if(dx>90)react("yes");else if(dx<-90)react("no");else{node.style.transform="";showStamp(node,null);}}
+ node.addEventListener("pointerup",end);node.addEventListener("pointercancel",end);}
+document.querySelectorAll("[data-react]").forEach(function(b){b.addEventListener("click",function(){react(b.dataset.react);});});
+$("#undo").addEventListener("click",function(){if(st.idx>0){stopClip();st.idx--;delete st.cards[st.idx];save();renderDeck();}});
+document.addEventListener("keydown",function(e){if(st.step!==3||$("#panel-ankieta").hidden||/INPUT|TEXTAREA/.test(e.target.tagName))return;var m={ArrowLeft:"no",ArrowRight:"yes",ArrowUp:"star",ArrowDown:"skip"}[e.key];if(m){e.preventDefault();react(m);}});
+
+/* Profil muzyczny */
+function joinPL(a){if(a.length<2)return a.join("");return a.slice(0,-1).join(", ")+" i "+a[a.length-1];}
+function build(){var s=[],lists={star:[],yes:[],no:[]},liked=[],notes=[];
+ CARDS.forEach(function(c,i){var r=st.cards[i];if(r&&lists[r]){lists[r].push(c.t+" – "+c.a);}if(r==="star"||r==="yes"){liked.push(c);}});
+ var dek=st.q.dek.slice();
+ var order=Object.keys(DEC);dek.sort(function(a,b){return order.indexOf(a)-order.indexOf(b);});
+ var plTxt={zagr:"Gramy głównie muzykę zagraniczną, około jednej trzeciej to polskie przeboje.",pol:"Muzyka polska i zagraniczna pół na pół.",pl:"Gramy głównie muzykę polską, około jednej trzeciej to przeboje zagraniczne."}[st.q.pl];
+ if(plTxt)s.push(plTxt);
+ if(dek.length)s.push("Najbliższe dekady: "+joinPL(dek.map(function(k){return DEC[k].toLowerCase();})).replace(/\.$/,"")+".");
+ var ch={eleg:"Wieczór ma być elegancki i taneczny.",moc:"Wieczór ma być mocną imprezą do rana.",klub:"Wieczór ma mieć klubowy charakter."}[st.q.char];if(ch)s.push(ch);
+ var po={tak:"Disco polo: tak.",pros:"Disco polo tylko na prośbę gości.",nie:"Bez disco polo."}[st.q.polo];if(po)s.push(po);
+ var gr={tak:"Zabawy grupowe mile widziane.",nie:"Bez zabaw grupowych."}[st.q.grup];if(gr)s.push(gr);
+ var pr={all:"Prośby gości: gramy wszystkie.",ramy:"Prośby gości gramy, jeśli pasują do tych ram.",nie:"Próśb gości nie przyjmujemy."}[st.q.pros];if(pr)s.push(pr);
+ var plan=PLAN.filter(function(p){return st.plan[p.id];}).map(function(p){return p.t+": "+st.plan[p.id].toLowerCase();});
+ var avoid=st.avoid.slice();if(st.avoidOwn.trim())avoid.push(st.avoidOwn.trim());
+ var art=st.art.map(function(x){return x.trim();}).filter(Boolean);
+ if(liked.length){var pl=liked.filter(function(c){return c.pl;}).length;notes.push("Karty na tak: "+liked.length+" z "+Object.keys(st.cards).length+" ocenionych, w tym polskich: "+pl+".");}
+ CARDS.forEach(function(c,i){var r=st.cards[i],like=r==="star"||r==="yes";
+  if(c.tag==="polo"&&like&&st.q.polo==="nie")notes.push("Do omówienia: w pytaniu „bez disco polo”, a karta „"+c.t+"” jest na tak.");
+  if(c.tag==="grup"&&like&&st.q.grup==="nie")notes.push("Do omówienia: w pytaniu „bez zabaw grupowych”, a karta „"+c.t+"” jest na tak.");});
+ return {s:s,lists:lists,plan:plan,avoid:avoid,art:art,notes:notes};}
+function fmtDate(d){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?m[3]+"."+m[2]+"."+m[1]:"";}
+function toText(b){var L=["MATCH & MIX – profil muzyczny"];var who=[st.names.trim(),fmtDate(st.date)].filter(Boolean).join(", ");if(who)L.push(who);L.push("");
+ L.push(b.s.length?b.s.join(" "):"Brak odpowiedzi w rundzie 1.");
+ [["GRAMY NA PEWNO","star"],["GRAMY CHĘTNIE","yes"],["TEGO NIE GRAMY","no"]].forEach(function(x){L.push("");L.push(x[0]+":");L.push(b.lists[x[1]].length?b.lists[x[1]].map(function(t){return "- "+t;}).join("\n"):"- brak wskazań");});
+ if(b.plan.length){L.push("");L.push("PLAN WIECZORU: "+b.plan.join("; ")+".");}
+ if(b.avoid.length){L.push("");L.push("UNIKAMY: "+b.avoid.join(", ")+".");}
+ if(b.art.length){L.push("");L.push("NASI WYKONAWCY: "+b.art.join(", ")+".");}
+ if(st.link.trim()){L.push("");L.push("NASZA PLAYLISTA: "+st.link.trim());}
+ if(b.notes.length){L.push("");L.push(b.notes.join("\n"));}
+ return L.join("\n");}
+function renderResult(){var b=build(),c=$("#resCard");c.textContent="";
+ var who=[st.names.trim(),fmtDate(st.date)].filter(Boolean).join(" · ");c.append(el("p","who",who||"Profil Pary"));
+ c.append(el("h2",null,"Zrozumieliśmy Was tak"));
+ c.append(el("p",null,b.s.length?b.s.join(" "):"Nie ma jeszcze odpowiedzi z rundy 1. Wróćcie do niej, a profil się uzupełni."));
+ var ls=el("div","lists");[["Gramy na pewno","star"],["Gramy chętnie","yes"],["Tego nie gramy","no"]].forEach(function(x){var d=el("div");d.append(el("h3",null,x[0]));
+  if(b.lists[x[1]].length){var ul=el("ul");b.lists[x[1]].forEach(function(t){ul.append(el("li",null,t));});d.append(ul);}else d.append(el("p","empty","Brak wskazań z kart."));ls.append(d);});c.append(ls);
+ if(b.plan.length)c.append(el("p","flag","Plan wieczoru. "+b.plan.join("; ")+"."));
+ if(b.avoid.length)c.append(el("p","flag","Unikamy: "+b.avoid.join(", ")+"."));
+ if(b.art.length)c.append(el("p","flag","Wasi wykonawcy: "+b.art.join(", ")+"."));
+ b.notes.forEach(function(n){c.append(el("p","flag",n));});
+ var txt=toText(b);$("#outText").value=txt;$("#copyMsg").textContent="";
+ var subj="Match & Mix – profil muzyczny"+(st.names.trim()?" – "+st.names.trim():"");
+ $("#mailBtn").href="mailto:wlodek@partymania.pl?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(txt);
+ $("#waBtn").href="https://wa.me/?text="+encodeURIComponent(txt);}
+$("#copyBtn").addEventListener("click",function(){var t=$("#outText").value,m=$("#copyMsg");function fb(){var o=$("#outText");o.focus();o.select();m.textContent="Zaznaczyliśmy tekst poniżej. Skopiujcie go ręcznie.";}
+ try{navigator.clipboard.writeText(t).then(function(){m.textContent="Profil skopiowany.";},fb);}catch(e){fb();}});
+$("#resetBtn").addEventListener("click",function(){st=fresh();save();bindValues();renderAll();go(0);});
+function bindValues(){$("#fNames").value=st.names;$("#fDate").value=st.date;[0,1,2].forEach(function(k){$("#fA"+(k+1)).value=st.art[k];});$("#fLink").value=st.link;$("#fAvoid").value=st.avoidOwn;}
+function renderAll(){renderQ();renderPlan();renderAvoid();}
+
+/* Start */
+function start(data){var saved=data&&data.step!=null?data:load();st=merge(saved);bindAll();renderAll();
+ if(saved&&st.step>0){$("#resumeNote").hidden=false;go(st.step);}else go(0);}
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(function(){return st;});
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+})();
+</script>
+</body>
+</html>
