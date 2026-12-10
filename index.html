@@ -203,24 +203,30 @@ button,input,textarea{font:inherit;color:inherit}
 .mail{font-size:14px;color:var(--mute)}
 .mail b{color:var(--porcelain);font-weight:600}
 .mail a{color:var(--porcelain)}
+.note a{color:var(--porcelain)}
+.only-dj{display:none}
+.view .only-dj{display:block}
+.view .only-couple{display:none!important}
 .consent{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:14px;color:#ddd6e6;cursor:pointer}
 .consent input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--champagne)}
 </style>
 <section class="step" data-step="7" hidden>
   <p class="kicker">Wynik</p>
   <div class="card" id="resCard"></div>
-  <h2>Umówmy się na rozmowę</h2>
-  <p class="hint">Wyślijcie profil DJ-owi. Na tej podstawie przygotuje rozmowę o muzyce na Wasze wesele. Do niczego Was to nie zobowiązuje.</p>
-  <label class="consent" for="consent"><input type="checkbox" id="consent"><span>Zgadzamy się na przekazanie DJ-owi (Partymania) naszych imion, daty i miejsca wesela oraz odpowiedzi z ankiety, żeby mógł przygotować rozmowę o muzyce. Wiadomość dostarcza usługa FormSubmit.</span></label>
+  <h2 class="only-couple">Umówmy się na rozmowę</h2>
+  <p class="hint only-couple">Utwórzcie link do swojego profilu i wyślijcie go DJ-owi. Na tej podstawie przygotuje rozmowę o muzyce na Wasze wesele. Do niczego Was to nie zobowiązuje.</p>
+  <p class="note only-dj"><b>Widok DJ-a.</b> To profil przesłany przez Parę. Możesz go pobrać jako plik albo skopiować. <a href="./">Otwórz pustą ankietę</a></p>
   <div class="row">
-    <button class="btn" id="sendBtn">Wyślij profil DJ-owi</button>
+    <button class="btn only-couple" id="linkBtn">Utwórz link dla DJ-a</button>
     <button class="btn ghost" id="dlBtn">Pobierz profil</button>
     <button class="btn ghost" id="copyBtn">Kopiuj profil</button>
   </div>
+  <div class="field only-couple" id="linkBox" hidden><label for="linkOut">Wasz link dla DJ-a</label><input id="linkOut" readonly><p class="hint">Link zawiera Wasze odpowiedzi. Zobaczy je każdy, komu go wyślecie.</p>
+    <div class="row"><button class="btn ghost" id="linkCopy">Kopiuj link</button><a class="btn ghost" id="waBtn" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" id="mailBtn" href="mailto:wlodek@partymania.pl">E-mail</a></div></div>
   <p class="mail" id="sendMsg" role="status"></p>
-  <p class="mail">Inne drogi: <a id="mailBtn" href="mailto:wlodek@partymania.pl">e-mail</a> na adres <b>wlodek@partymania.pl</b> albo <a id="waBtn" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>. <span id="copyMsg" role="status"></span></p>
+  <p class="mail only-couple">Adres DJ-a: <b>wlodek@partymania.pl</b>. <span id="copyMsg" role="status"></span></p>
   <div class="field"><label for="outText">Wersja tekstowa profilu</label><textarea class="out" id="outText" rows="9" readonly></textarea></div>
-  <div class="foot"><button class="btn ghost" data-go="6">Wróć i popraw</button><button class="link" id="resetBtn">Zacznij od nowa</button></div>
+  <div class="foot only-couple"><button class="btn ghost" data-go="6">Wróć i popraw</button><button class="link" id="resetBtn">Zacznij od nowa</button></div>
 </section>
 </main>
 
@@ -273,7 +279,7 @@ button,input,textarea{font:inherit;color:inherit}
 "use strict";
 var KEY="matchmix-v1";
 var PRE="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview";
-var SEND="https://formsubmit.co/ajax/9e81ac14b9d6bd4982d892509eafa4da";
+var viewOnly=false;
 var DEC={"60-70":"Lata 60. i 70.","80":"Lata 80.","90":"Lata 90.","2000":"Lata 2000.","2010":"Lata 2010.","dzis":"Ostatnie lata"};
 /* Karty: tytuł, wykonawca, rok, gatunek, część wieczoru, polski?, znacznik, ścieżka zapowiedzi */
 var CARDS=[
@@ -327,7 +333,7 @@ function fresh(){return {step:0,names:"",date:"",place:"",q:{dek:[],pl:"",char:"
 var st=fresh();
 function $(s){return document.querySelector(s);}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function save(){if(viewOnly)return;try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==="object")return o;}}catch(e){}return null;}
 function merge(o){var f=fresh();if(!o)return f;for(var k in f){if(o[k]!=null)f[k]=o[k];}for(var q in fresh().q){if(f.q[q]==null)f.q[q]=fresh().q[q];}if(!Array.isArray(f.q.dek))f.q.dek=[];if(!Array.isArray(f.art))f.art=["","",""];if(!Array.isArray(f.avoid))f.avoid=[];f.idx=Math.max(0,Math.min(CARDS.length,f.idx|0));return f;}
 
@@ -437,27 +443,37 @@ function renderResult(){var b=build(),c=$("#resCard");c.textContent="";
  if(b.avoid.length)c.append(el("p","flag","Unikamy: "+b.avoid.join(", ")+"."));
  if(b.art.length)c.append(el("p","flag","Wasi wykonawcy: "+b.art.join(", ")+"."));
  b.notes.forEach(function(n){c.append(el("p","flag",n));});
- var txt=toText(b);$("#outText").value=txt;$("#copyMsg").textContent="";$("#sendMsg").textContent="";
+ var txt=toText(b);$("#outText").value=txt;$("#copyMsg").textContent="";$("#sendMsg").textContent="";$("#linkBox").hidden=true;
  var subj="Match & Mix – profil muzyczny"+(st.names.trim()?" – "+st.names.trim():"");
  $("#mailBtn").href="mailto:wlodek@partymania.pl?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(txt);
  $("#waBtn").href="https://wa.me/?text="+encodeURIComponent(txt);}
-$("#copyBtn").addEventListener("click",function(){var t=$("#outText").value,m=$("#copyMsg");function fb(){var o=$("#outText");o.focus();o.select();m.textContent="Zaznaczyliśmy tekst poniżej. Skopiujcie go ręcznie.";}
+$("#copyBtn").addEventListener("click",function(){var t=$("#outText").value,m=$("#sendMsg");function fb(){var o=$("#outText");o.focus();o.select();m.textContent="Zaznaczyliśmy tekst poniżej. Skopiujcie go ręcznie.";}
  try{navigator.clipboard.writeText(t).then(function(){m.textContent="Profil skopiowany.";},fb);}catch(e){fb();}});
 function fileName(){var d=/^\d{4}-\d{2}-\d{2}$/.test(st.date)?st.date:new Date().toISOString().slice(0,10);function cl(x){return x.trim().replace(/\s+/g,"-").replace(/[^0-9A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż.\-]/g,"");}
  return [d.replace(/-/g,"."),cl(st.names)||"Para",cl(st.place)||"miejsce","Profil-muzyczny","v.1.0"].join("_")+".txt";}
 $("#dlBtn").addEventListener("click",function(){var m=$("#sendMsg"),n=fileName();try{var b=new Blob([$("#outText").value],{type:"text/plain;charset=utf-8"});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},2000);m.textContent="Pobieramy plik "+n+".";}catch(e){m.textContent="Nie udało się pobrać pliku. Skopiujcie profil.";}});
-$("#sendBtn").addEventListener("click",function(){var m=$("#sendMsg"),b=$("#sendBtn");if(!$("#consent").checked){m.textContent="Zaznaczcie zgodę powyżej, żeby wysłać profil.";return;}
- b.disabled=true;m.textContent="Wysyłamy profil…";
- var ac=window.AbortController?new AbortController():null;var tm=setTimeout(function(){if(ac)ac.abort();},45000);
- fetch(SEND,{method:"POST",signal:ac?ac.signal:undefined,headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({_subject:"Match & Mix – profil muzyczny"+(st.names.trim()?" – "+st.names.trim():""),_template:"box",Plik:fileName(),Profil:$("#outText").value})})
- .then(function(r){return r.json();}).then(function(j){if(j&&String(j.success)==="true"){m.textContent="Profil wysłany do DJ-a.";}else{throw new Error("send");}})
- .catch(function(){m.textContent="Nie udało się wysłać profilu. Pobierzcie plik albo skopiujcie profil i wyślijcie go e-mailem.";}).then(function(){clearTimeout(tm);b.disabled=false;});});
+function pack(){var c="";for(var i=0;i<CARDS.length;i++){c+=({star:"s",yes:"y",no:"n",skip:"k"})[st.cards[i]]||"-";}
+ return {v:1,n:st.names,d:st.date,p:st.place,q:st.q,c:c,a:st.art,l:st.link,pl:st.plan,av:st.avoid,ao:st.avoidOwn};}
+function unpack(o){var f=fresh(),k;f.names=String(o.n||"");f.date=String(o.d||"");f.place=String(o.p||"");if(o.q){for(k in f.q){if(o.q[k]!=null)f.q[k]=o.q[k];}}if(!Array.isArray(f.q.dek))f.q.dek=[];
+ var m={s:"star",y:"yes",n:"no",k:"skip"},c=String(o.c||"");for(var i=0;i<c.length&&i<CARDS.length;i++){if(m[c.charAt(i)])f.cards[i]=m[c.charAt(i)];}
+ f.idx=CARDS.length;if(Array.isArray(o.a)){f.art=[0,1,2].map(function(j){return String(o.a[j]||"");});}f.link=String(o.l||"");if(o.pl){for(k in f.plan){if(o.pl[k])f.plan[k]=String(o.pl[k]);}}if(Array.isArray(o.av))f.avoid=o.av.map(String);f.avoidOwn=String(o.ao||"");f.pref=1;f.step=7;return f;}
+function b64e(a){var s="";for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function b64d(x){x=x.replace(/-/g,"+").replace(/_/g,"/");while(x.length%4)x+="=";var b=atob(x),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+function makeLink(){var raw=new TextEncoder().encode(JSON.stringify(pack())),base=location.origin+location.pathname;
+ if(window.CompressionStream){try{return new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer().then(function(b){return base+"#p=z."+b64e(new Uint8Array(b));});}catch(e){}}
+ return Promise.resolve(base+"#p=j."+b64e(raw));}
+function readLink(){var h=location.hash||"";if(h.indexOf("#p=")!==0)return Promise.resolve(null);var kind=h.charAt(3),data=h.slice(5);
+ try{var bytes=b64d(data);if(kind==="z"){return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text().then(function(t){return unpack(JSON.parse(t));}).catch(function(){return null;});}
+  return Promise.resolve(unpack(JSON.parse(new TextDecoder().decode(bytes))));}catch(e){return Promise.resolve(null);}}
+$("#linkBtn").addEventListener("click",function(){var m=$("#sendMsg");makeLink().then(function(u){$("#linkOut").value=u;$("#linkBox").hidden=false;var msg="Match & Mix – nasz profil muzyczny: "+u;$("#waBtn").href="https://wa.me/?text="+encodeURIComponent(msg);$("#mailBtn").href="mailto:wlodek@partymania.pl?subject="+encodeURIComponent("Match & Mix – profil muzyczny"+(st.names.trim()?" – "+st.names.trim():""))+"&body="+encodeURIComponent(msg);m.textContent="Link gotowy. Skopiujcie go albo wyślijcie przez WhatsApp lub e-mail.";}).catch(function(){m.textContent="Nie udało się utworzyć linku. Pobierzcie plik albo skopiujcie profil.";});});
+$("#linkCopy").addEventListener("click",function(){var o=$("#linkOut"),m=$("#sendMsg");function fb(){o.focus();o.select();m.textContent="Zaznaczyliśmy link. Skopiujcie go ręcznie.";}try{navigator.clipboard.writeText(o.value).then(function(){m.textContent="Link skopiowany.";},fb);}catch(e){fb();}});
 $("#resetBtn").addEventListener("click",function(){st=fresh();save();bindValues();renderAll();go(0);});
 function bindValues(){$("#fNames").value=st.names;$("#fDate").value=st.date;$("#fPlace").value=st.place;[0,1,2].forEach(function(k){$("#fA"+(k+1)).value=st.art[k];});$("#fLink").value=st.link;$("#fAvoid").value=st.avoidOwn;}
 function renderAll(){renderQ();renderPlan();renderAvoid();}
 
 /* Start */
-function start(data){var saved=data&&data.step!=null?data:load();st=merge(saved);bindAll();renderAll();
+function start(data){readLink().then(function(shared){if(shared){viewOnly=true;st=shared;document.body.className="view";bindAll();renderAll();go(7);return;}start2(data);});}
+function start2(data){var saved=data&&data.step!=null?data:load();st=merge(saved);bindAll();renderAll();
  if(saved&&st.step>0){$("#resumeNote").hidden=false;go(st.step);}else go(0);}
 var hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(function(){return st;});
