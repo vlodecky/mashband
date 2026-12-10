@@ -102,9 +102,10 @@ button,input,textarea{font:inherit;color:inherit}
 <section class="step" data-step="1" hidden>
   <p class="kicker">Profil Pary</p>
   <h2>Kto wybiera?</h2>
-  <p class="hint">Oba pola są opcjonalne. Dane zostają w Waszym telefonie, dopóki sami nie wyślecie profilu.</p>
+  <p class="hint">Wszystkie pola są opcjonalne. Dane zostają w Waszym telefonie, dopóki sami nie wyślecie profilu.</p>
   <div class="field"><label for="fNames">Wasze imiona</label><input id="fNames" autocomplete="off" placeholder="np. Anna i Piotr"></div>
   <div class="field"><label for="fDate">Data wesela</label><input id="fDate" type="date"></div>
+  <div class="field"><label for="fPlace">Miejsce wesela</label><input id="fPlace" autocomplete="off" placeholder="np. nazwa sali lub miasto"></div>
   <div class="foot"><button class="btn ghost" data-go="0">Wstecz</button><button class="btn" data-go="2">Dalej</button></div>
 </section>
 
@@ -201,18 +202,23 @@ button,input,textarea{font:inherit;color:inherit}
 .out{background:var(--night2);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;font-size:13px;line-height:1.45}
 .mail{font-size:14px;color:var(--mute)}
 .mail b{color:var(--porcelain);font-weight:600}
+.mail a{color:var(--porcelain)}
+.consent{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:14px;color:#ddd6e6;cursor:pointer}
+.consent input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--champagne)}
 </style>
 <section class="step" data-step="7" hidden>
   <p class="kicker">Wynik</p>
   <div class="card" id="resCard"></div>
   <h2>Umówmy się na rozmowę</h2>
   <p class="hint">Wyślijcie profil DJ-owi. Na tej podstawie przygotuje rozmowę o muzyce na Wasze wesele. Do niczego Was to nie zobowiązuje.</p>
+  <label class="consent" for="consent"><input type="checkbox" id="consent"><span>Zgadzamy się na przekazanie DJ-owi (Partymania) naszych imion, daty i miejsca wesela oraz odpowiedzi z ankiety, żeby mógł przygotować rozmowę o muzyce. Wiadomość dostarcza usługa FormSubmit.</span></label>
   <div class="row">
-    <button class="btn" id="copyBtn">Kopiuj profil</button>
-    <a class="btn ghost" id="mailBtn" href="mailto:wlodek@partymania.pl">E-mail</a>
-    <a class="btn ghost" id="waBtn" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
+    <button class="btn" id="sendBtn">Wyślij profil DJ-owi</button>
+    <button class="btn ghost" id="dlBtn">Pobierz profil</button>
+    <button class="btn ghost" id="copyBtn">Kopiuj profil</button>
   </div>
-  <p class="mail">Adres DJ-a: <b>wlodek@partymania.pl</b>. Jeśli przycisk „E-mail” nie otworzy poczty, skopiujcie profil i wklejcie go do wiadomości. <span id="copyMsg" role="status"></span></p>
+  <p class="mail" id="sendMsg" role="status"></p>
+  <p class="mail">Inne drogi: <a id="mailBtn" href="mailto:wlodek@partymania.pl">e-mail</a> na adres <b>wlodek@partymania.pl</b> albo <a id="waBtn" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>. <span id="copyMsg" role="status"></span></p>
   <div class="field"><label for="outText">Wersja tekstowa profilu</label><textarea class="out" id="outText" rows="9" readonly></textarea></div>
   <div class="foot"><button class="btn ghost" data-go="6">Wróć i popraw</button><button class="link" id="resetBtn">Zacznij od nowa</button></div>
 </section>
@@ -267,6 +273,7 @@ button,input,textarea{font:inherit;color:inherit}
 "use strict";
 var KEY="matchmix-v1";
 var PRE="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview";
+var SEND="https://formsubmit.co/ajax/wlodek@partymania.pl";
 var DEC={"60-70":"Lata 60. i 70.","80":"Lata 80.","90":"Lata 90.","2000":"Lata 2000.","2010":"Lata 2010.","dzis":"Ostatnie lata"};
 /* Karty: tytuł, wykonawca, rok, gatunek, część wieczoru, polski?, znacznik, ścieżka zapowiedzi */
 var CARDS=[
@@ -316,7 +323,7 @@ var PLAN=[
 {id:"aft",t:"After 2.00",o:["House i klubowe klasyki","Hity do śpiewania","Dance lat 90.","Nie planujemy afteru"]}
 ];
 var AVOID=["Disco polo","Zabawy grupowe","Biesiada i przyśpiewki","Wulgarne teksty","Piosenki o rozstaniu","Techno i mocna elektronika","Ciężki rock"];
-function fresh(){return {step:0,names:"",date:"",q:{dek:[],pl:"",char:"",polo:"",grup:"",pros:""},cards:{},idx:0,art:["","",""],link:"",plan:{ap:"",kol:"",par:"",aft:""},avoid:[],avoidOwn:"",pref:0};}
+function fresh(){return {step:0,names:"",date:"",place:"",q:{dek:[],pl:"",char:"",polo:"",grup:"",pros:""},cards:{},idx:0,art:["","",""],link:"",plan:{ap:"",kol:"",par:"",aft:""},avoid:[],avoidOwn:"",pref:0};}
 var st=fresh();
 function $(s){return document.querySelector(s);}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
@@ -342,7 +349,7 @@ document.querySelectorAll("[data-go]").forEach(function(b){b.addEventListener("c
 
 /* Pola tekstowe */
 function bind(id,get,set){var i=$(id);i.value=get();i.addEventListener("input",function(){set(i.value);save();});}
-function bindAll(){bind("#fNames",function(){return st.names;},function(v){st.names=v;});bind("#fDate",function(){return st.date;},function(v){st.date=v;});
+function bindAll(){bind("#fNames",function(){return st.names;},function(v){st.names=v;});bind("#fDate",function(){return st.date;},function(v){st.date=v;});bind("#fPlace",function(){return st.place;},function(v){st.place=v;});
  [0,1,2].forEach(function(k){bind("#fA"+(k+1),function(){return st.art[k];},function(v){st.art[k]=v;});});
  bind("#fLink",function(){return st.link;},function(v){st.link=v;});bind("#fAvoid",function(){return st.avoidOwn;},function(v){st.avoidOwn=v;});}
 
@@ -411,7 +418,7 @@ function build(){var s=[],lists={star:[],yes:[],no:[]},liked=[],notes=[];
   if(c.tag==="grup"&&like&&st.q.grup==="nie")notes.push("Do omówienia: w pytaniu „bez zabaw grupowych”, a karta „"+c.t+"” jest na tak.");});
  return {s:s,lists:lists,plan:plan,avoid:avoid,art:art,notes:notes};}
 function fmtDate(d){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?m[3]+"."+m[2]+"."+m[1]:"";}
-function toText(b){var L=["MATCH & MIX – profil muzyczny"];var who=[st.names.trim(),fmtDate(st.date)].filter(Boolean).join(", ");if(who)L.push(who);L.push("");
+function toText(b){var L=["MATCH & MIX – profil muzyczny"];var who=[st.names.trim(),fmtDate(st.date),st.place.trim()].filter(Boolean).join(", ");if(who)L.push(who);L.push("");
  L.push(b.s.length?b.s.join(" "):"Brak odpowiedzi w rundzie 1.");
  [["GRAMY NA PEWNO","star"],["GRAMY CHĘTNIE","yes"],["TEGO NIE GRAMY","no"]].forEach(function(x){L.push("");L.push(x[0]+":");L.push(b.lists[x[1]].length?b.lists[x[1]].map(function(t){return "- "+t;}).join("\n"):"- brak wskazań");});
  if(b.plan.length){L.push("");L.push("PLAN WIECZORU: "+b.plan.join("; ")+".");}
@@ -421,7 +428,7 @@ function toText(b){var L=["MATCH & MIX – profil muzyczny"];var who=[st.names.t
  if(b.notes.length){L.push("");L.push(b.notes.join("\n"));}
  return L.join("\n");}
 function renderResult(){var b=build(),c=$("#resCard");c.textContent="";
- var who=[st.names.trim(),fmtDate(st.date)].filter(Boolean).join(" · ");c.append(el("p","who",who||"Profil Pary"));
+ var who=[st.names.trim(),fmtDate(st.date),st.place.trim()].filter(Boolean).join(" · ");c.append(el("p","who",who||"Profil Pary"));
  c.append(el("h2",null,"Zrozumieliśmy Was tak"));
  c.append(el("p",null,b.s.length?b.s.join(" "):"Nie ma jeszcze odpowiedzi z rundy 1. Wróćcie do niej, a profil się uzupełni."));
  var ls=el("div","lists");[["Gramy na pewno","star"],["Gramy chętnie","yes"],["Tego nie gramy","no"]].forEach(function(x){var d=el("div");d.append(el("h3",null,x[0]));
@@ -430,14 +437,22 @@ function renderResult(){var b=build(),c=$("#resCard");c.textContent="";
  if(b.avoid.length)c.append(el("p","flag","Unikamy: "+b.avoid.join(", ")+"."));
  if(b.art.length)c.append(el("p","flag","Wasi wykonawcy: "+b.art.join(", ")+"."));
  b.notes.forEach(function(n){c.append(el("p","flag",n));});
- var txt=toText(b);$("#outText").value=txt;$("#copyMsg").textContent="";
+ var txt=toText(b);$("#outText").value=txt;$("#copyMsg").textContent="";$("#sendMsg").textContent="";
  var subj="Match & Mix – profil muzyczny"+(st.names.trim()?" – "+st.names.trim():"");
  $("#mailBtn").href="mailto:wlodek@partymania.pl?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(txt);
  $("#waBtn").href="https://wa.me/?text="+encodeURIComponent(txt);}
 $("#copyBtn").addEventListener("click",function(){var t=$("#outText").value,m=$("#copyMsg");function fb(){var o=$("#outText");o.focus();o.select();m.textContent="Zaznaczyliśmy tekst poniżej. Skopiujcie go ręcznie.";}
  try{navigator.clipboard.writeText(t).then(function(){m.textContent="Profil skopiowany.";},fb);}catch(e){fb();}});
+function fileName(){var d=/^\d{4}-\d{2}-\d{2}$/.test(st.date)?st.date:new Date().toISOString().slice(0,10);function cl(x){return x.trim().replace(/\s+/g,"-").replace(/[^0-9A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż.\-]/g,"");}
+ return [d.replace(/-/g,"."),cl(st.names)||"Para",cl(st.place)||"miejsce","Profil-muzyczny","v.1.0"].join("_")+".txt";}
+$("#dlBtn").addEventListener("click",function(){var m=$("#sendMsg"),n=fileName();try{var b=new Blob([$("#outText").value],{type:"text/plain;charset=utf-8"});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},2000);m.textContent="Pobieramy plik "+n+".";}catch(e){m.textContent="Nie udało się pobrać pliku. Skopiujcie profil.";}});
+$("#sendBtn").addEventListener("click",function(){var m=$("#sendMsg"),b=$("#sendBtn");if(!$("#consent").checked){m.textContent="Zaznaczcie zgodę powyżej, żeby wysłać profil.";return;}
+ b.disabled=true;m.textContent="Wysyłamy profil…";
+ fetch(SEND,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({_subject:"Match & Mix – profil muzyczny"+(st.names.trim()?" – "+st.names.trim():""),_template:"box",Plik:fileName(),Profil:$("#outText").value})})
+ .then(function(r){return r.json();}).then(function(j){if(j&&String(j.success)==="true"){m.textContent="Profil wysłany do DJ-a.";}else{throw new Error("send");}})
+ .catch(function(){m.textContent="Nie udało się wysłać profilu. Pobierzcie plik albo skopiujcie profil i wyślijcie go e-mailem.";}).then(function(){b.disabled=false;});});
 $("#resetBtn").addEventListener("click",function(){st=fresh();save();bindValues();renderAll();go(0);});
-function bindValues(){$("#fNames").value=st.names;$("#fDate").value=st.date;[0,1,2].forEach(function(k){$("#fA"+(k+1)).value=st.art[k];});$("#fLink").value=st.link;$("#fAvoid").value=st.avoidOwn;}
+function bindValues(){$("#fNames").value=st.names;$("#fDate").value=st.date;$("#fPlace").value=st.place;[0,1,2].forEach(function(k){$("#fA"+(k+1)).value=st.art[k];});$("#fLink").value=st.link;$("#fAvoid").value=st.avoidOwn;}
 function renderAll(){renderQ();renderPlan();renderAvoid();}
 
 /* Start */
