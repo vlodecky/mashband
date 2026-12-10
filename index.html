@@ -273,7 +273,7 @@ button,input,textarea{font:inherit;color:inherit}
 "use strict";
 var KEY="matchmix-v1";
 var PRE="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview";
-var SEND="https://formsubmit.co/ajax/wlodek@partymania.pl";
+var SEND="https://formsubmit.co/ajax/9e81ac14b9d6bd4982d892509eafa4da";
 var DEC={"60-70":"Lata 60. i 70.","80":"Lata 80.","90":"Lata 90.","2000":"Lata 2000.","2010":"Lata 2010.","dzis":"Ostatnie lata"};
 /* Karty: tytuł, wykonawca, rok, gatunek, część wieczoru, polski?, znacznik, ścieżka zapowiedzi */
 var CARDS=[
@@ -448,9 +448,10 @@ function fileName(){var d=/^\d{4}-\d{2}-\d{2}$/.test(st.date)?st.date:new Date()
 $("#dlBtn").addEventListener("click",function(){var m=$("#sendMsg"),n=fileName();try{var b=new Blob([$("#outText").value],{type:"text/plain;charset=utf-8"});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},2000);m.textContent="Pobieramy plik "+n+".";}catch(e){m.textContent="Nie udało się pobrać pliku. Skopiujcie profil.";}});
 $("#sendBtn").addEventListener("click",function(){var m=$("#sendMsg"),b=$("#sendBtn");if(!$("#consent").checked){m.textContent="Zaznaczcie zgodę powyżej, żeby wysłać profil.";return;}
  b.disabled=true;m.textContent="Wysyłamy profil…";
- fetch(SEND,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({_subject:"Match & Mix – profil muzyczny"+(st.names.trim()?" – "+st.names.trim():""),_template:"box",Plik:fileName(),Profil:$("#outText").value})})
+ var ac=window.AbortController?new AbortController():null;var tm=setTimeout(function(){if(ac)ac.abort();},45000);
+ fetch(SEND,{method:"POST",signal:ac?ac.signal:undefined,headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({_subject:"Match & Mix – profil muzyczny"+(st.names.trim()?" – "+st.names.trim():""),_template:"box",Plik:fileName(),Profil:$("#outText").value})})
  .then(function(r){return r.json();}).then(function(j){if(j&&String(j.success)==="true"){m.textContent="Profil wysłany do DJ-a.";}else{throw new Error("send");}})
- .catch(function(){m.textContent="Nie udało się wysłać profilu. Pobierzcie plik albo skopiujcie profil i wyślijcie go e-mailem.";}).then(function(){b.disabled=false;});});
+ .catch(function(){m.textContent="Nie udało się wysłać profilu. Pobierzcie plik albo skopiujcie profil i wyślijcie go e-mailem.";}).then(function(){clearTimeout(tm);b.disabled=false;});});
 $("#resetBtn").addEventListener("click",function(){st=fresh();save();bindValues();renderAll();go(0);});
 function bindValues(){$("#fNames").value=st.names;$("#fDate").value=st.date;$("#fPlace").value=st.place;[0,1,2].forEach(function(k){$("#fA"+(k+1)).value=st.art[k];});$("#fLink").value=st.link;$("#fAvoid").value=st.avoidOwn;}
 function renderAll(){renderQ();renderPlan();renderAvoid();}
