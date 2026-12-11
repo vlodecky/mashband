@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Match &amp; Mix</title>
-<meta name="claude:search" content="Match &amp; Mix to ankieta muzyczna dla Pary Młodej w formie randki z DJ-em. Para odpowiada na kilka pytań, przesuwa karty z utworami i dostaje profil muzyczny wesela do wysłania DJ-owi. Ciemna, wieczorowa strona z kartami w stylu okładek płyt. Inne nazwy: kwestionariusz muzyczny, quiz weselny, dopasowanie DJ-a.">
+<meta name="claude:search" content="Match &amp; Mix to ankieta muzyczna dla Pary Młodej, czyli komunikacja z DJ-em wesela. Para odpowiada na kilka pytań, przesuwa karty z utworami i dostaje profil muzyczny wesela do wysłania DJ-owi. Ciemna, wieczorowa strona z kartami w stylu okładek płyt. Inne nazwy: kwestionariusz muzyczny, quiz weselny, dopasowanie DJ-a.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -73,7 +73,7 @@ button,input,textarea{font:inherit;color:inherit}
 <section class="step hero" data-step="0">
   <p class="kicker">Ankieta muzyczna dla Pary Młodej</p>
   <h1>Wy wybieracie. <span>DJ daje się poznać.</span></h1>
-  <p class="lead">To krótka randka w ciemno z DJ-em Waszego wesela. Odpowiadacie na kilka pytań i przesuwacie karty z utworami. Na końcu dostajecie swój profil muzyczny i sami decydujecie, czy wysłać go DJ-owi.</p>
+  <p class="lead">To komunikacja z DJ-em Waszego wesela. Odpowiadacie na kilka pytań i przesuwacie karty z utworami. Na końcu dostajecie swój profil muzyczny i sami decydujecie, czy wysłać go DJ-owi.</p>
   <div class="profile">
     <div class="mono" aria-hidden="true">W</div>
     <div><h3>DJ Wlo.deck</h3><p class="hint">Partymania · Warszawa</p>
@@ -102,7 +102,7 @@ button,input,textarea{font:inherit;color:inherit}
 <section class="step" data-step="1" hidden>
   <p class="kicker">Profil Pary</p>
   <h2>Kto wybiera?</h2>
-  <p class="hint">Wszystkie pola są opcjonalne. Dane zostają w Waszym telefonie, dopóki sami nie wyślecie profilu.</p>
+  <p class="hint">Wszystkie pola są opcjonalne. Dane zostają na Waszym urządzeniu, dopóki sami nie wyślecie profilu.</p>
   <div class="field"><label for="fNames">Wasze imiona</label><input id="fNames" autocomplete="off" placeholder="np. Anna i Piotr"></div>
   <div class="field"><label for="fDate">Data wesela</label><input id="fDate" type="date"></div>
   <div class="field"><label for="fPlace">Miejsce wesela</label><input id="fPlace" autocomplete="off" placeholder="np. nazwa sali lub miasto"></div>
@@ -223,7 +223,7 @@ button,input,textarea{font:inherit;color:inherit}
   <p class="kicker">Wynik</p>
   <div class="card" id="resCard"></div>
   <h2 class="only-couple">Umówmy się na rozmowę</h2>
-  <p class="hint only-couple">Wyślijcie swój profil DJ-owi jednym kliknięciem. Na tej podstawie przygotuje rozmowę o muzyce na Wasze wesele. Do niczego Was to nie zobowiązuje.</p>
+  <p class="hint only-couple">Wyślijcie swój profil DJ-owi. Na jego podstawie DJ przygotuje rozmowę o muzyce na Wasze wesele. Wysłanie profilu do niczego nie zobowiązuje.</p>
   <label class="consent only-couple"><input type="checkbox" id="consent"><span>Zgadzamy się, aby nasze odpowiedzi z ankiety trafiły do DJ-a Wlo.deck (Partymania) i posłużyły do przygotowania muzyki na nasze wesele.</span></label>
   <input type="text" id="hpField" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
   <p class="note only-dj"><b>Widok DJ-a.</b> To profil przesłany przez Parę. Możesz go pobrać jako plik albo skopiować. <a href="./">Otwórz pustą ankietę</a></p>
@@ -421,7 +421,7 @@ function build(){var s=[],lists={star:[],yes:[],no:[]},liked=[],notes=[];
  CARDS.forEach(function(c,i){var r=st.cards[i];if(r&&lists[r]){lists[r].push(c.t+" – "+c.a);}if(r==="star"||r==="yes"){liked.push(c);}});
  var dek=st.q.dek.slice();
  var order=Object.keys(DEC);dek.sort(function(a,b){return order.indexOf(a)-order.indexOf(b);});
- var plTxt={zagr:"Gramy głównie muzykę zagraniczną, około jednej trzeciej to polskie przeboje.",pol:"Muzyka polska i zagraniczna pół na pół.",pl:"Gramy głównie muzykę polską, około jednej trzeciej to przeboje zagraniczne."}[st.q.pl];
+ var plTxt={zagr:"Gramy głównie muzykę zagraniczną.",pol:"Muzyka polska i zagraniczna pół na pół.",pl:"Gramy głównie muzykę polską."}[st.q.pl];
  if(plTxt)s.push(plTxt);
  if(dek.length)s.push("Najbliższe dekady: "+joinPL(dek.map(function(k){return DEC[k].toLowerCase();})).replace(/\.$/,"")+".");
  var ch={eleg:"Wieczór ma być elegancki i taneczny.",moc:"Wieczór ma być mocną imprezą do rana.",klub:"Wieczór ma mieć klubowy charakter."}[st.q.char];if(ch)s.push(ch);
@@ -432,7 +432,7 @@ function build(){var s=[],lists={star:[],yes:[],no:[]},liked=[],notes=[];
  var avoid=st.avoid.slice();if(st.avoidOwn.trim())avoid.push(st.avoidOwn.trim());
  var art=st.art.map(function(x){return x.trim();}).filter(Boolean);
  var mom=[];st.mom.forEach(function(x,j){x=String(x||"").trim();if(x)mom.push(MOM[j]+": "+x);});
- if(liked.length){var pl=liked.filter(function(c){return c.pl;}).length;notes.push("Karty na tak: "+liked.length+" z "+Object.keys(st.cards).length+" ocenionych, w tym polskich: "+pl+".");}
+ if(liked.length){var pl=liked.filter(function(c){return c.pl;}).length;var anyPl=CARDS.some(function(c){return c.pl;});notes.push("Karty na tak: "+liked.length+" z "+Object.keys(st.cards).length+" ocenionych"+(anyPl?", w tym polskich: "+pl:"")+".");}
  CARDS.forEach(function(c,i){var r=st.cards[i],like=r==="star"||r==="yes";
   if(c.tag==="polo"&&like&&st.q.polo==="nie")notes.push("Do omówienia: w pytaniu „bez disco polo”, a karta „"+c.t+"” jest na tak.");
   if(c.tag==="grup"&&like&&st.q.grup==="nie")notes.push("Do omówienia: w pytaniu „bez zabaw grupowych”, a karta „"+c.t+"” jest na tak.");});
@@ -489,7 +489,7 @@ function sendProfile(u){if(u===savedLink)return Promise.resolve(true);var c={sta
 $("#linkBtn").addEventListener("click",function(){var m=$("#sendMsg"),b=this;if(!$("#consent").checked){m.textContent="Zaznaczcie zgodę powyżej. Bez niej nie wyślemy profilu.";return;}
  b.disabled=true;m.textContent="Wysyłamy profil…";
  makeLink().then(function(u){$("#linkOut").value=u;$("#linkBox").hidden=false;var msg="Match & Mix – nasz profil muzyczny: "+u;$("#waBtn").href="https://wa.me/?text="+encodeURIComponent(msg);$("#mailBtn").href="mailto:wlodek@partymania.pl?subject="+encodeURIComponent("Match & Mix – profil muzyczny"+(st.names.trim()?" – "+st.names.trim():""))+"&body="+encodeURIComponent(msg);
-  return sendProfile(u).then(function(ok){b.disabled=false;m.textContent=ok?"Profil trafił do DJ-a. Link powyżej prowadzi do Waszego profilu – zachowajcie go dla siebie.":"Nie udało się wysłać profilu automatycznie. Wyślijcie DJ-owi link powyżej przez WhatsApp lub e-mail.";});})
+  return sendProfile(u).then(function(ok){b.disabled=false;m.textContent=ok?"Profil trafił do DJ-a. Link powyżej prowadzi do Waszego profilu. Zapiszcie go, jeśli chcecie do niego wrócić.":"Nie udało się wysłać profilu automatycznie. Wyślijcie DJ-owi link powyżej przez WhatsApp lub e-mail.";});})
  .catch(function(){b.disabled=false;m.textContent="Nie udało się utworzyć linku. Pobierzcie plik albo skopiujcie profil.";});});
 $("#linkCopy").addEventListener("click",function(){var o=$("#linkOut"),m=$("#sendMsg");function fb(){o.focus();o.select();m.textContent="Zaznaczyliśmy link. Skopiujcie go ręcznie.";}try{navigator.clipboard.writeText(o.value).then(function(){m.textContent="Link skopiowany.";},fb);}catch(e){fb();}});
 $("#resetBtn").addEventListener("click",function(){st=fresh();save();bindValues();renderAll();go(0);});
