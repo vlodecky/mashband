@@ -81,8 +81,8 @@ button,input,textarea{font:inherit;color:inherit}
   </div>
   <ol class="how">
     <li>Sześć szybkich pytań o charakter wieczoru.</li>
-    <li>30 kart z nowościami z lat 2020–2026, głównie 2024–2026. Każdy utwór możecie odsłuchać przez 10 sekund.</li>
-    <li>Plan wieczoru: aperitif, kolacja, parkiet, after.</li>
+    <li>30 kart z przebojami z różnych lat, od klasyków po nowości. Każdy utwór możecie odsłuchać przez 10 sekund.</li>
+    <li>Plan wieczoru: aperitif, kolacja, parkiet, after. Do tego Wasze utwory na wejście, pierwszy taniec i tort.</li>
     <li>Profil muzyczny gotowy do wysłania. Całość zajmuje około 7 minut.</li>
   </ol>
   <div class="row"><button class="btn" data-go="1">Zaczynamy</button><span class="hint" id="resumeNote" hidden>Wracacie do zapisanej ankiety.</span></div>
@@ -146,7 +146,7 @@ button,input,textarea{font:inherit;color:inherit}
 <section class="step" data-step="3" hidden>
   <p class="kicker">Runda 2</p>
   <h2>Przesuńcie kartę</h2>
-  <p class="note"><b>O DJ-u: Open Format.</b> DJ nie trzyma się jednego gatunku ani jednej dekady. Łączy znane przeboje z różnych lat, a kolejność dobiera do tego, co dzieje się na parkiecie. Karty to nowości z ostatnich lat, bez country i rapu. Wasze reakcje pokażą DJ-owi kierunek.</p>
+  <p class="note"><b>O DJ-u: Open Format.</b> DJ nie trzyma się jednego gatunku ani jednej dekady. Łączy znane przeboje z różnych lat, a kolejność dobiera do tego, co dzieje się na parkiecie. Karty to przeboje z różnych lat, od klasyków po nowości. Wasze reakcje pokażą DJ-owi kierunek.</p>
   <div class="count"><span id="deckCount">1 z 30</span><button class="link" id="undo">Cofnij</button></div>
   <div class="deck" id="deck"></div>
   <p class="hint" id="audioNote" hidden>Odsłuch nie działa w tym podglądzie strony. Skorzystajcie z linków „Apple Music” lub „Spotify” na karcie.</p>
@@ -177,6 +177,14 @@ button,input,textarea{font:inherit;color:inherit}
   <h2>Plan wieczoru</h2>
   <p class="hint">Wesele ma cztery części muzyczne. Wybierzcie klimat każdej z nich.</p>
   <div id="planWrap"></div>
+  <div class="q">
+    <h3>Ważne momenty</h3>
+    <p class="hint">Wszystkie pola są opcjonalne. Jeśli któregoś momentu nie planujecie, zostawcie pole puste.</p>
+    <div class="field"><label for="fM1">Utwór na wejście (link do Spotify lub YouTube)</label><input id="fM1" inputmode="url" autocomplete="off" placeholder="https://open.spotify.com/track/… albo https://youtu.be/…"></div>
+    <div class="field"><label for="fM2">Muzyka na pierwszy taniec</label><input id="fM2" autocomplete="off" placeholder="Tytuł i wykonawca albo link"></div>
+    <div class="field"><label for="fM3">Muzyka do tortu</label><input id="fM3" autocomplete="off" placeholder="Tytuł i wykonawca albo link"></div>
+    <div class="field"><label for="fM4">Muzyka na specjalne życzenie</label><textarea id="fM4" rows="2" placeholder="Wpiszcie, jaki utwór i na jaki moment, np. podziękowania dla rodziców."></textarea></div>
+  </div>
   <div class="foot"><button class="btn ghost" data-go="4">Wstecz</button><button class="btn" data-go="6">Dalej</button></div>
 </section>
 
@@ -197,6 +205,7 @@ button,input,textarea{font:inherit;color:inherit}
 .lists{display:grid;gap:12px}
 .lists h3{font:700 13px var(--body);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
 .lists ul{margin:0;padding-left:18px;font-size:15px}
+.lists li{overflow-wrap:anywhere}
 .lists .empty{color:#5d566b;font-size:14px}
 .flag{border-top:1px solid #d9d2c4;padding-top:10px;font-size:14px}
 .out{background:var(--night2);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;font-size:13px;line-height:1.45}
@@ -330,14 +339,15 @@ var PLAN=[
 {id:"par",t:"Parkiet",o:["Disco i funk","Lata 80. i 90.","Hity ostatnich lat","Wszystkiego po trochu"]},
 {id:"aft",t:"After 2.00",o:["House i klubowe klasyki","Hity do śpiewania","Dance lat 90.","Nie planujemy afteru"]}
 ];
+var MOM=["Utwór na wejście","Pierwszy taniec","Tort","Specjalne życzenie"];
 var AVOID=["Disco polo","Zabawy grupowe","Biesiada i przyśpiewki","Wulgarne teksty","Piosenki o rozstaniu","Techno i mocna elektronika","Ciężki rock"];
-function fresh(){return {step:0,names:"",date:"",place:"",q:{dek:[],pl:"",char:"",polo:"",grup:"",pros:""},cards:{},idx:0,art:["","",""],link:"",plan:{ap:"",kol:"",par:"",aft:""},avoid:[],avoidOwn:"",pref:0};}
+function fresh(){return {step:0,names:"",date:"",place:"",q:{dek:[],pl:"",char:"",polo:"",grup:"",pros:""},cards:{},idx:0,art:["","",""],link:"",plan:{ap:"",kol:"",par:"",aft:""},mom:["","","",""],avoid:[],avoidOwn:"",pref:0};}
 var st=fresh();
 function $(s){return document.querySelector(s);}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 function save(){if(viewOnly)return;try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==="object")return o;}}catch(e){}return null;}
-function merge(o){var f=fresh();if(!o)return f;for(var k in f){if(o[k]!=null)f[k]=o[k];}for(var q in fresh().q){if(f.q[q]==null)f.q[q]=fresh().q[q];}if(!Array.isArray(f.q.dek))f.q.dek=[];if(!Array.isArray(f.art))f.art=["","",""];if(!Array.isArray(f.avoid))f.avoid=[];f.idx=Math.max(0,Math.min(CARDS.length,f.idx|0));return f;}
+function merge(o){var f=fresh();if(!o)return f;for(var k in f){if(o[k]!=null)f[k]=o[k];}for(var q in fresh().q){if(f.q[q]==null)f.q[q]=fresh().q[q];}if(!Array.isArray(f.q.dek))f.q.dek=[];if(!Array.isArray(f.art))f.art=["","",""];if(!Array.isArray(f.avoid))f.avoid=[];if(!Array.isArray(f.mom))f.mom=["","","",""];f.mom=[0,1,2,3].map(function(j){return String(f.mom[j]||"");});f.idx=Math.max(0,Math.min(CARDS.length,f.idx|0));return f;}
 
 /* Zakładki */
 var tabs=document.querySelectorAll(".tabs button");
@@ -359,6 +369,7 @@ document.querySelectorAll("[data-go]").forEach(function(b){b.addEventListener("c
 function bind(id,get,set){var i=$(id);i.value=get();i.addEventListener("input",function(){set(i.value);save();});}
 function bindAll(){bind("#fNames",function(){return st.names;},function(v){st.names=v;});bind("#fDate",function(){return st.date;},function(v){st.date=v;});bind("#fPlace",function(){return st.place;},function(v){st.place=v;});
  [0,1,2].forEach(function(k){bind("#fA"+(k+1),function(){return st.art[k];},function(v){st.art[k]=v;});});
+ [0,1,2,3].forEach(function(k){bind("#fM"+(k+1),function(){return st.mom[k];},function(v){st.mom[k]=v;});});
  bind("#fLink",function(){return st.link;},function(v){st.link=v;});bind("#fAvoid",function(){return st.avoidOwn;},function(v){st.avoidOwn=v;});}
 
 /* Pytania z kafelkami */
@@ -420,16 +431,18 @@ function build(){var s=[],lists={star:[],yes:[],no:[]},liked=[],notes=[];
  var plan=PLAN.filter(function(p){return st.plan[p.id];}).map(function(p){return p.t+": "+st.plan[p.id].toLowerCase();});
  var avoid=st.avoid.slice();if(st.avoidOwn.trim())avoid.push(st.avoidOwn.trim());
  var art=st.art.map(function(x){return x.trim();}).filter(Boolean);
+ var mom=[];st.mom.forEach(function(x,j){x=String(x||"").trim();if(x)mom.push(MOM[j]+": "+x);});
  if(liked.length){var pl=liked.filter(function(c){return c.pl;}).length;notes.push("Karty na tak: "+liked.length+" z "+Object.keys(st.cards).length+" ocenionych, w tym polskich: "+pl+".");}
  CARDS.forEach(function(c,i){var r=st.cards[i],like=r==="star"||r==="yes";
   if(c.tag==="polo"&&like&&st.q.polo==="nie")notes.push("Do omówienia: w pytaniu „bez disco polo”, a karta „"+c.t+"” jest na tak.");
   if(c.tag==="grup"&&like&&st.q.grup==="nie")notes.push("Do omówienia: w pytaniu „bez zabaw grupowych”, a karta „"+c.t+"” jest na tak.");});
- return {s:s,lists:lists,plan:plan,avoid:avoid,art:art,notes:notes};}
+ return {s:s,lists:lists,plan:plan,mom:mom,avoid:avoid,art:art,notes:notes};}
 function fmtDate(d){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?m[3]+"."+m[2]+"."+m[1]:"";}
 function toText(b){var L=["MATCH & MIX – profil muzyczny"];var who=[st.names.trim(),fmtDate(st.date),st.place.trim()].filter(Boolean).join(", ");if(who)L.push(who);L.push("");
  L.push(b.s.length?b.s.join(" "):"Brak odpowiedzi w rundzie 1.");
  [["GRAMY NA PEWNO","star"],["GRAMY CHĘTNIE","yes"],["TEGO NIE GRAMY","no"]].forEach(function(x){L.push("");L.push(x[0]+":");L.push(b.lists[x[1]].length?b.lists[x[1]].map(function(t){return "- "+t;}).join("\n"):"- brak wskazań");});
  if(b.plan.length){L.push("");L.push("PLAN WIECZORU: "+b.plan.join("; ")+".");}
+ if(b.mom.length){L.push("");L.push("WAŻNE MOMENTY:");L.push(b.mom.map(function(t){return "- "+t;}).join("\n"));}
  if(b.avoid.length){L.push("");L.push("UNIKAMY: "+b.avoid.join(", ")+".");}
  if(b.art.length){L.push("");L.push("NASI WYKONAWCY: "+b.art.join(", ")+".");}
  if(st.link.trim()){L.push("");L.push("NASZA PLAYLISTA: "+st.link.trim());}
@@ -442,6 +455,7 @@ function renderResult(){var b=build(),c=$("#resCard");c.textContent="";
  var ls=el("div","lists");[["Gramy na pewno","star"],["Gramy chętnie","yes"],["Tego nie gramy","no"]].forEach(function(x){var d=el("div");d.append(el("h3",null,x[0]));
   if(b.lists[x[1]].length){var ul=el("ul");b.lists[x[1]].forEach(function(t){ul.append(el("li",null,t));});d.append(ul);}else d.append(el("p","empty","Brak wskazań z kart."));ls.append(d);});c.append(ls);
  if(b.plan.length)c.append(el("p","flag","Plan wieczoru. "+b.plan.join("; ")+"."));
+ if(b.mom.length){var md=el("div","lists"),mb=el("div");mb.append(el("h3",null,"Ważne momenty"));var mu=el("ul");b.mom.forEach(function(t){mu.append(el("li",null,t));});mb.append(mu);md.append(mb);c.append(md);}
  if(b.avoid.length)c.append(el("p","flag","Unikamy: "+b.avoid.join(", ")+"."));
  if(b.art.length)c.append(el("p","flag","Wasi wykonawcy: "+b.art.join(", ")+"."));
  b.notes.forEach(function(n){c.append(el("p","flag",n));});
@@ -455,10 +469,10 @@ function fileName(){var d=/^\d{4}-\d{2}-\d{2}$/.test(st.date)?st.date:new Date()
  return [d.replace(/-/g,"."),cl(st.names)||"Para",cl(st.place)||"miejsce","Profil-muzyczny","v.1.0"].join("_")+".txt";}
 $("#dlBtn").addEventListener("click",function(){var m=$("#sendMsg"),n=fileName();try{var b=new Blob([$("#outText").value],{type:"text/plain;charset=utf-8"});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},2000);m.textContent="Pobieramy plik "+n+".";}catch(e){m.textContent="Nie udało się pobrać pliku. Skopiujcie profil.";}});
 function pack(){var c="";for(var i=0;i<CARDS.length;i++){c+=({star:"s",yes:"y",no:"n",skip:"k"})[st.cards[i]]||"-";}
- return {v:1,n:st.names,d:st.date,p:st.place,q:st.q,c:c,a:st.art,l:st.link,pl:st.plan,av:st.avoid,ao:st.avoidOwn};}
+ return {v:1,n:st.names,d:st.date,p:st.place,q:st.q,c:c,a:st.art,l:st.link,pl:st.plan,m:st.mom,av:st.avoid,ao:st.avoidOwn};}
 function unpack(o){var f=fresh(),k;f.names=String(o.n||"");f.date=String(o.d||"");f.place=String(o.p||"");if(o.q){for(k in f.q){if(o.q[k]!=null)f.q[k]=o.q[k];}}if(!Array.isArray(f.q.dek))f.q.dek=[];
  var m={s:"star",y:"yes",n:"no",k:"skip"},c=String(o.c||"");for(var i=0;i<c.length&&i<CARDS.length;i++){if(m[c.charAt(i)])f.cards[i]=m[c.charAt(i)];}
- f.idx=CARDS.length;if(Array.isArray(o.a)){f.art=[0,1,2].map(function(j){return String(o.a[j]||"");});}f.link=String(o.l||"");if(o.pl){for(k in f.plan){if(o.pl[k])f.plan[k]=String(o.pl[k]);}}if(Array.isArray(o.av))f.avoid=o.av.map(String);f.avoidOwn=String(o.ao||"");f.pref=1;f.step=7;return f;}
+ f.idx=CARDS.length;if(Array.isArray(o.a)){f.art=[0,1,2].map(function(j){return String(o.a[j]||"");});}f.link=String(o.l||"");if(o.pl){for(k in f.plan){if(o.pl[k])f.plan[k]=String(o.pl[k]);}}if(Array.isArray(o.m))f.mom=[0,1,2,3].map(function(j){return String(o.m[j]||"");});if(Array.isArray(o.av))f.avoid=o.av.map(String);f.avoidOwn=String(o.ao||"");f.pref=1;f.step=7;return f;}
 function b64e(a){var s="";for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
 function b64d(x){x=x.replace(/-/g,"+").replace(/_/g,"/");while(x.length%4)x+="=";var b=atob(x),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
 function makeLink(){var raw=new TextEncoder().encode(JSON.stringify(pack())),base=location.origin+location.pathname;
@@ -479,7 +493,7 @@ $("#linkBtn").addEventListener("click",function(){var m=$("#sendMsg"),b=this;if(
  .catch(function(){b.disabled=false;m.textContent="Nie udało się utworzyć linku. Pobierzcie plik albo skopiujcie profil.";});});
 $("#linkCopy").addEventListener("click",function(){var o=$("#linkOut"),m=$("#sendMsg");function fb(){o.focus();o.select();m.textContent="Zaznaczyliśmy link. Skopiujcie go ręcznie.";}try{navigator.clipboard.writeText(o.value).then(function(){m.textContent="Link skopiowany.";},fb);}catch(e){fb();}});
 $("#resetBtn").addEventListener("click",function(){st=fresh();save();bindValues();renderAll();go(0);});
-function bindValues(){$("#fNames").value=st.names;$("#fDate").value=st.date;$("#fPlace").value=st.place;[0,1,2].forEach(function(k){$("#fA"+(k+1)).value=st.art[k];});$("#fLink").value=st.link;$("#fAvoid").value=st.avoidOwn;}
+function bindValues(){$("#fNames").value=st.names;$("#fDate").value=st.date;$("#fPlace").value=st.place;[0,1,2].forEach(function(k){$("#fA"+(k+1)).value=st.art[k];});[0,1,2,3].forEach(function(k){$("#fM"+(k+1)).value=st.mom[k];});$("#fLink").value=st.link;$("#fAvoid").value=st.avoidOwn;}
 function renderAll(){renderQ();renderPlan();renderAvoid();}
 
 /* Start */
